@@ -825,6 +825,10 @@ function initManageForms() {
   document.getElementById('mstatus-type').innerHTML = activeTypeOpts;
   document.getElementById('mstatus-sn').innerHTML   = '<option value="">Select SN...</option>';
   document.getElementById('mnew-type').innerHTML    = allTypeOpts + '<option value="__new__">＋ New type...</option>';
+
+  const allConTypes    = [...new Set(state.consumables.map(c => c.type))].sort();
+  const allConTypeOpts = '<option value="">Select type...</option>' + allConTypes.map(t => `<option>${t}</option>`).join('') + '<option value="__new__">＋ New type...</option>';
+  document.getElementById('mcon-type').innerHTML   = allConTypeOpts;
 }
 
 function autoFillMaxLife() {
@@ -836,6 +840,13 @@ function autoFillMaxLife() {
   const val     = (maxLife !== undefined && maxLife !== null) ? String(maxLife) : '';
   document.getElementById('mnew-maxlife').value  = val;
   document.getElementById('mnew-usesleft').value = val;
+}
+
+function toggleConTypeCustom() {
+  const val    = document.getElementById('mcon-type').value;
+  const custom = document.getElementById('mcon-type-custom');
+  custom.style.display = val === '__new__' ? '' : 'none';
+  if (val !== '__new__') custom.value = '';
 }
 
 function syncUsesLeft() {
@@ -942,14 +953,16 @@ async function addInstrument() {
 
 async function addConsumable() {
   const sn         = document.getElementById('mcon-sn').value.trim();
-  const type       = document.getElementById('mcon-type').value;
+  const typeRaw    = document.getElementById('mcon-type').value;
+  const type       = typeRaw === '__new__' ? document.getElementById('mcon-type-custom').value.trim() : typeRaw;
   const balance    = document.getElementById('mcon-balance').value;
   const maxBalance = document.getElementById('mcon-maxbalance').value;
   const expiry     = document.getElementById('mcon-expiry').value;
   const lastUsed   = document.getElementById('mcon-lastused').value;
   const staff      = document.getElementById('mcon-staff').value.trim();
 
-  if (!sn || !type || balance === '' || !maxBalance) { showMsg('mcon-msg', 'SN, type, balance and max balance are required.', 'err'); return; }
+  if (!sn || !typeRaw || balance === '' || !maxBalance) { showMsg('mcon-msg', 'SN, type, balance and max balance are required.', 'err'); return; }
+  if (typeRaw === '__new__' && !type) { showMsg('mcon-msg', 'Please enter a name for the new consumable type.', 'err'); return; }
   if (!staff) { showMsg('mcon-msg', 'Please enter the name of the staff adding this consumable.', 'err'); return; }
 
   setBtn('btn-add-cons', true);
@@ -968,6 +981,8 @@ async function addConsumable() {
     document.getElementById('mcon-lastused').value   = '';
     document.getElementById('mcon-staff').value      = '';
     document.getElementById('mcon-type').value       = '';
+    document.getElementById('mcon-type-custom').value = '';
+    document.getElementById('mcon-type-custom').style.display = 'none';
   } catch (e) {
     setSyncStatus('err', 'Save failed');
     showMsg('mcon-msg', 'Failed to save. Check your connection.', 'err');
