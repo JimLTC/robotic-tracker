@@ -824,11 +824,14 @@ function initManageForms() {
   document.getElementById('mcnd-sn').innerHTML      = '<option value="">Select SN...</option>';
   document.getElementById('mstatus-type').innerHTML = activeTypeOpts;
   document.getElementById('mstatus-sn').innerHTML   = '<option value="">Select SN...</option>';
-  document.getElementById('mnew-type').innerHTML    = allTypeOpts;
+  document.getElementById('mnew-type').innerHTML    = allTypeOpts + '<option value="__new__">＋ New type...</option>';
 }
 
 function autoFillMaxLife() {
   const type    = document.getElementById('mnew-type').value;
+  const custom  = document.getElementById('mnew-type-custom');
+  custom.style.display = type === '__new__' ? '' : 'none';
+  if (type !== '__new__') custom.value = '';
   const maxLife = INSTRUMENT_TYPES[type];
   const val     = (maxLife !== undefined && maxLife !== null) ? String(maxLife) : '';
   document.getElementById('mnew-maxlife').value  = val;
@@ -896,14 +899,16 @@ async function changeInstrumentStatus() {
 
 async function addInstrument() {
   const sn       = document.getElementById('mnew-sn').value.trim();
-  const type     = document.getElementById('mnew-type').value;
+  const typeRaw  = document.getElementById('mnew-type').value;
+  const type     = typeRaw === '__new__' ? document.getElementById('mnew-type-custom').value.trim() : typeRaw;
   const status   = document.getElementById('mnew-status').value;
   const maxLife  = document.getElementById('mnew-maxlife').value;
   const usesLeft = document.getElementById('mnew-usesleft').value;
   const remarks  = document.getElementById('mnew-remarks').value.trim();
   const staff    = document.getElementById('mnew-staff').value.trim();
 
-  if (!sn || !type || !status) { showMsg('mnew-msg', 'Serial number, type and status are required.', 'err'); return; }
+  if (!sn || !typeRaw || !status) { showMsg('mnew-msg', 'Serial number, type and status are required.', 'err'); return; }
+  if (typeRaw === '__new__' && !type) { showMsg('mnew-msg', 'Please enter a name for the new instrument type.', 'err'); return; }
   if (!staff) { showMsg('mnew-msg', 'Please enter the name of the staff adding this instrument.', 'err'); return; }
 
   const exists = state.instruments.some(i => i.sn.toLowerCase() === sn.toLowerCase());
