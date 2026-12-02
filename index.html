@@ -361,9 +361,9 @@
           </div>
         </div>
 
-        <!-- Panel 2: Add new instrument -->
-        <div class="panel">
-          <div class="ph"><h2>Add new instrument</h2></div>
+        <!-- Panel 2: Add new instrument (disabled) -->
+        <div class="panel" style="opacity:0.45;pointer-events:none;user-select:none">
+          <div class="ph"><h2>Add new instrument <span style="font-size:12px;font-weight:500;color:var(--text3)">(disabled)</span></h2></div>
           <div class="pb">
             <div class="form-grid">
               <div class="fg">
@@ -375,6 +375,7 @@
                 <select id="mnew-type" onchange="autoFillMaxLife()">
                   <option value="">Select type...</option>
                 </select>
+                <input type="text" id="mnew-type-custom" placeholder="Enter new type name..." style="display:none;margin-top:6px">
               </div>
             </div>
             <div class="form-grid">
@@ -412,7 +413,53 @@
           </div>
         </div>
 
-        <!-- Panel 3: Retire / condemn instrument -->
+        <!-- Panel 3: Add new consumable -->
+        <div class="panel">
+          <div class="ph"><h2>Add new consumable</h2></div>
+          <div class="pb">
+            <div class="form-grid">
+              <div class="fg">
+                <label>Serial number / batch ID</label>
+                <input type="text" id="mcon-sn" placeholder="e.g. SF60-2024-0032">
+              </div>
+              <div class="fg">
+                <label>Consumable type</label>
+                <select id="mcon-type" onchange="toggleConTypeCustom()">
+                  <option value="">Select type...</option>
+                </select>
+                <input type="text" id="mcon-type-custom" placeholder="Enter new type name..." style="display:none;margin-top:6px">
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="fg">
+                <label>Starting balance (units)</label>
+                <input type="number" id="mcon-balance" placeholder="e.g. 10" min="0">
+              </div>
+              <div class="fg">
+                <label>Max balance</label>
+                <input type="number" id="mcon-maxbalance" placeholder="e.g. 10" min="1">
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="fg">
+                <label>Expiry date (optional)</label>
+                <input type="date" id="mcon-expiry">
+              </div>
+              <div class="fg">
+                <label>Last used date (optional)</label>
+                <input type="date" id="mcon-lastused">
+              </div>
+            </div>
+            <div class="fg" style="margin-bottom:14px">
+              <label>Added by</label>
+              <input type="text" id="mcon-staff" placeholder="Staff name / ID">
+            </div>
+            <button class="btn primary" id="btn-add-cons" onclick="addConsumable()">Add consumable</button>
+            <div id="mcon-msg"></div>
+          </div>
+        </div>
+
+        <!-- Panel 4: Retire / condemn instrument -->
         <div class="panel" style="border-color:#3d1515">
           <div class="ph" style="border-color:#3d1515">
             <h2 style="color:var(--red)">⚑ Retire / condemn instrument — this action is permanent</h2>
